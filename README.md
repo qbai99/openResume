@@ -23,6 +23,7 @@ EasyResumeTex turns your resume into a tiny Git codebase: write content in text,
 2. **Edit content only**:
    - English: `en/content.tex`
    - 中文: `cn/content.tex`
+   - Use knowledge-base context, prompt engineering, and vibe-coding workflows to rewrite bullets faster and tailor content to each role.
 3. **Push**:
 
 ```bash

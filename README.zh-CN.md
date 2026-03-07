@@ -23,6 +23,7 @@ EasyResumeTex 把简历变成一个小型 Git 代码库：你用文本写内容�
 2. **只改内容文件**：
    - 英文：`en/content.tex`
    - 中文：`cn/content.tex`
+   - 可结合知识库上下文、提示工程和 vibe coding 工作流，快速改写要点并按岗位定制内容。
 3. **推送**：
 
 ```bash
