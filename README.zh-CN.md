@@ -10,7 +10,7 @@ EasyResumeTex 把简历变成一个小型 Git 代码库：你用文本写内容�
 
 ## 你会得到什么
 
-- **AI 友好写作**：简历是纯文本 LaTeX，可用 [Codex](https://openai.com/codex/)、[GitHub Copilot](https://github.com/features/copilot)、[Cursor](https://cursor.com) 快速润色。
+- **AI 友好写作**：简历是纯文本 LaTeX，可用 [Codex](https://openai.com/codex/)、[Claude Code](https://code.claude.com/)、[GitHub Copilot](https://github.com/features/copilot)、[Cursor](https://cursor.com) 快速润色。
 - **Git 原生版本管理**：用提交历史、diff、分支管理不同岗位版本。
 - **自动 PDF 流水线**：每次推送自动编译中英文简历。
 - **一键分享链接**：PDF 发布到 `pdf` 分支，链接稳定可复用。

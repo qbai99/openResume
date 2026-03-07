@@ -10,7 +10,7 @@ EasyResumeTex turns your resume into a tiny Git codebase: write content in text,
 
 ## What you get
 
-- **AI-friendly writing**: Edit in plain-text LaTeX and improve wording with [Codex](https://openai.com/codex/), [GitHub Copilot](https://github.com/features/copilot), or [Cursor](https://cursor.com).
+- **AI-friendly writing**: Edit in plain-text LaTeX and improve wording with [Codex](https://openai.com/codex/), [Claude Code](https://code.claude.com/), [GitHub Copilot](https://github.com/features/copilot), or [Cursor](https://cursor.com).
 - **Git-native history**: Use commit history, diff, and branches for role-specific versions.
 - **Auto PDF pipeline**: GitHub Actions compiles English + Chinese resumes on every push.
 - **One-link sharing**: PDFs are published to the `pdf` branch with stable URLs.
