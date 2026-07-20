@@ -35,17 +35,16 @@ Bring the public EasyResumeTex template up to date with the private resume repos
 
 - Replace the current one-job workflow with the private repository's two-stage design:
   - `Validate Resume Build` compiles both templates, runs regression tests, verifies one-page output, text markers, and embedded fonts, then uploads an artifact.
-  - `Release PDFs` runs only for pushes to `main` or `master`, downloads the validated artifact, optionally emails it, and publishes it to the `pdf` branch.
+  - `Release PDFs` runs only for pushes to `main` or `master`, downloads the validated artifact, and publishes it to the `pdf` branch.
 - Keep pinned action and TeX image versions aligned with the private repository.
 - Use generic artifact names `resume-en.pdf` and `resume-cn.pdf` throughout.
-- Make email delivery optional and template-safe using repository secrets `MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_TO`. No recipient is hardcoded.
-- Run the email step only when all three secrets are non-empty, and set `to` from `MAIL_TO` explicitly.
+- Do not include an email-delivery step. The public workflow requires no recipient or SMTP configuration.
 - Include `tests/**` in the workflow path filters so verification fixture changes trigger CI.
 - Keep the public repository's stable PDF links and repository identity in documentation.
 
 ## Documentation
 
-- Update English and Chinese READMEs to document the Makefile interface, verification gates, optional email secrets, two-stage CI flow, generic PDF names, and `pdf` branch behavior.
+- Update English and Chinese READMEs to document the Makefile interface, verification gates, two-stage CI flow, generic PDF names, artifact download, and `pdf` branch behavior. Do not document email delivery or mail configuration.
 - Keep the existing AI-assisted, Git-native resume-template positioning and public example links.
 
 ## Privacy and safety controls

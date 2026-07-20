@@ -1,59 +1,128 @@
-# Build resume PDFs on push to main/master
-name: Build PDF
+# Standardized resume pipeline:
+# 1. validate: build, test, verify, and upload artifacts for pull requests and pushes
+# 2. release: reuse validated artifacts for publication after main-branch pushes
+name: Resume CI/CD
 
 on:
+  pull_request:
+    branches: [main, master]
+    paths:
+      - 'cn/**'
+      - 'en/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'Makefile'
+      - '.github/workflows/build-pdf.yml'
   push:
     branches: [main, master]
+    paths:
+      - 'cn/**'
+      - 'en/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'Makefile'
+      - '.github/workflows/build-pdf.yml'
+  workflow_dispatch:
 
 concurrency:
-  group: build-pdf-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && 'publish' || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
-    timeout-minutes: 15
+  validate:
+    name: Validate Resume Build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - name: Compile EN and CN resumes
+        run: |
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp \
+            -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
+            -w "$GITHUB_WORKSPACE" \
+            ghcr.io/xu-cheng/texlive-historic-debian@sha256:608a158f476de2fc7f49969298f194afe634ed0eae51d8fd1f8cc41cb94c7a12 \
+            bash -c 'RESUME_ENGINE=latexmk ./scripts/build.sh both'
+
+      - name: Ensure Poppler tools are available
+        run: |
+          if ! command -v pdfinfo >/dev/null 2>&1 || \
+             ! command -v pdftotext >/dev/null 2>&1 || \
+             ! command -v pdffonts >/dev/null 2>&1 || \
+             [ ! -d /usr/share/poppler/cMap/Adobe-GB1 ]; then
+            timeout 5m sudo apt-get update
+            timeout 5m sudo apt-get install --no-install-recommends -y poppler-utils poppler-data
+          fi
+
+      - name: Test verification scripts
+        run: make test
+
+      - name: Verify EN and CN resumes
+        run: SKIP_BUILD=1 ./scripts/verify.sh both
+
+      - name: Upload PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: resume-pdfs
+          path: |
+            dist/resume-en.pdf
+            dist/resume-cn.pdf
+          retention-days: 7
+
+  release:
+    name: Release PDFs
+    needs: validate
+    if: ${{ github.event_name == 'push' && (github.ref_name == 'main' || github.ref_name == 'master') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Compile English resume
-        uses: xu-cheng/latex-action@v2
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
-          root_file: resume.tex
-          working_directory: en
-          compiler: pdflatex
-          args: "-pdf -file-line-error -halt-on-error -interaction=nonstopmode"
+          fetch-depth: 0
 
-      - name: Compile Chinese resume
-        uses: xu-cheng/latex-action@v2
-        with:
-          root_file: resume.tex
-          working_directory: cn
-          compiler: latexmk
-          latexmk_use_xelatex: true
-
-      - name: Copy PDFs to root
-        run: |
-          cp en/resume.pdf ./resume-en.pdf
-          cp cn/resume.pdf ./resume-cn.pdf
-
-      - name: Upload PDFs
-        uses: actions/upload-artifact@v4
+      - name: Download built PDFs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: resume-pdfs
-          path: "*.pdf"
+          path: ${{ runner.temp }}/resume-pdfs
 
-      - name: Push PDFs to pdf branch
+      - name: Prepare release PDFs
+        env:
+          ARTIFACT_DIR: ${{ runner.temp }}/resume-pdfs
+          RELEASE_DIR: ${{ runner.temp }}/resume-release
         run: |
+          mkdir -p "$RELEASE_DIR"
+          cp "$ARTIFACT_DIR/resume-en.pdf" "$RELEASE_DIR/resume-en.pdf"
+          cp "$ARTIFACT_DIR/resume-cn.pdf" "$RELEASE_DIR/resume-cn.pdf"
+          test -s "$RELEASE_DIR/resume-en.pdf"
+          test -s "$RELEASE_DIR/resume-cn.pdf"
+
+      # Stable example URLs:
+      # https://github.com/qbai99/EasyResumeTex/raw/pdf/resume-en.pdf
+      # https://github.com/qbai99/EasyResumeTex/raw/pdf/resume-cn.pdf
+      - name: Push PDFs to pdf branch
+        env:
+          RELEASE_DIR: ${{ runner.temp }}/resume-release
+        run: |
+          cp "$RELEASE_DIR/resume-en.pdf" ./resume-en.pdf
+          cp "$RELEASE_DIR/resume-cn.pdf" ./resume-cn.pdf
+          test -s ./resume-en.pdf
+          test -s ./resume-cn.pdf
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout --orphan pdf
           git rm -rf --cached . 2>/dev/null || true
-          git add -f *.pdf
+          git add -f -- resume-en.pdf resume-cn.pdf
           if git diff --staged --quiet; then
             echo "No PDF changes to commit"
           else

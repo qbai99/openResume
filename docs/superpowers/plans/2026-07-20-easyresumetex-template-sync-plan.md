@@ -4,7 +4,7 @@
 
 **Goal:** Synchronize EasyResumeTex with the private resume repository's layout, build, verification, tests, and CI/CD design while publishing only sanitized template code.
 
-**Architecture:** Preserve the private repository's separation between LaTeX sources, shell build/verification utilities, regression fixtures, and a two-stage GitHub Actions workflow. Apply explicit template substitutions for placeholder text, PDF names, links, and mail secrets. Do not create implementation commits until the full repository and staged snapshot pass privacy review, so no sensitive intermediate history can be pushed.
+**Architecture:** Preserve the private repository's separation between LaTeX sources, shell build/verification utilities, regression fixtures, and a two-stage GitHub Actions workflow. Apply explicit template substitutions for placeholder text, PDF names, and links. The public workflow validates, uploads artifacts, and publishes the PDFs without an email-delivery step or recipient/SMTP configuration. Do not create implementation commits until the full repository and staged snapshot pass privacy review, so no sensitive intermediate history can be pushed.
 
 **Tech Stack:** LaTeX, Bash, GNU Make, Poppler CLI, Tectonic/latexmk, GitHub Actions
 
@@ -22,8 +22,8 @@
 - Create `scripts/clean.sh`: guarded cleanup of generated directories.
 - Create `tests/check-font-embedding.sh`: long-font-name parser regression fixture.
 - Modify `.gitignore`: ignore `build/` and `dist/`.
-- Modify `.github/workflows/build-pdf.yml`: validate and release jobs with sanitized outputs and optional mail.
-- Modify `README.md` and `README.zh-CN.md`: document local commands, CI gates, outputs, mail secrets, and sharing.
+- Modify `.github/workflows/build-pdf.yml`: validate and release jobs with sanitized artifacts and `pdf` branch publication; no email-delivery step or recipient/SMTP configuration.
+- Modify `README.md` and `README.zh-CN.md`: document local commands, CI gates, artifacts, generic outputs, and `pdf` branch sharing without email delivery or mail configuration.
 
 ### Task 1: Add the font-embedding regression boundary
 
@@ -53,13 +53,13 @@
 - [ ] Replace `.github/workflows/build-pdf.yml` with the source baseline's Validate and Release job structure.
 - [ ] Include `cn/**`, `en/**`, `scripts/**`, `tests/**`, `Makefile`, and the workflow file in pull-request and push path filters.
 - [ ] Use generic artifact files `resume-en.pdf` and `resume-cn.pdf` in compile, prepare, attach, and publish steps.
-- [ ] Export `MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_TO` from secrets; run mail only when all three are non-empty and use `to: ${{ env.MAIL_TO }}`.
+- [ ] Keep the workflow limited to validation, artifact handling, and `pdf` branch publication; include no email-delivery step or recipient/SMTP configuration.
 - [ ] Keep stable EasyResumeTex `pdf` branch links and avoid private repository URLs.
-- [ ] Inspect the YAML for every private filename, recipient, and URL substitution.
+- [ ] Inspect the YAML for every private filename and URL substitution, and confirm that no email-delivery configuration is present.
 
 ### Task 5: Update public documentation
 
-- [ ] Extend `README.md` with the Makefile commands, `TARGET` options, dependencies, verification gates, two-stage CI behavior, optional mail secrets, generic PDF names, and `pdf` branch behavior.
+- [ ] Extend `README.md` with the Makefile commands, `TARGET` options, dependencies, verification gates, two-stage CI behavior, artifact download, generic PDF names, and `pdf` branch behavior; do not add email-delivery or mail-configuration instructions.
 - [ ] Apply the equivalent content to `README.zh-CN.md`.
 - [ ] Retain the public AI-assisted/Git-native positioning, template instructions, and EasyResumeTex example links.
 - [ ] Update the documented directory tree for `Makefile`, `scripts/`, `tests/`, `build/`, and `dist/`.

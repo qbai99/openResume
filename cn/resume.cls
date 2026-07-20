@@ -1,6 +1,6 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{resume}[2015/05/25 An elegant Résumé class]
-\LoadClass[11pt]{article}
+\LoadClass[10pt]{article}
 
 % disable indent globally
 \setlength{\parindent}{0pt}
@@ -27,34 +27,34 @@
 
 \RequirePackage[
 	a4paper,
-	left=0.7in,
-	right=0.7in,
-	top=0.50in,
-	bottom=0.5in,
+	left=0.55in,
+	right=0.55in,
+	top=0.35in,
+	bottom=0.35in,
 	nohead
 ]{geometry}
 
 \RequirePackage{titlesec}
 \RequirePackage{enumitem}
-\setlist{noitemsep} % removes spacing from items but leaves space around the whole list
+\setlist{nosep} % removes vertical spacing within and around lists
 %\setlist{nosep} % removes all vertical spacing within and around the list
-\setlist[itemize]{topsep=0.25em, leftmargin=1.5pc}
-\setlist[enumerate]{topsep=0.25em, leftmargin=1.5pc}
+\setlist[itemize]{topsep=0.05em, leftmargin=1.35pc}
+\setlist[enumerate]{topsep=0.05em, leftmargin=1.35pc}
 \RequirePackage[super]{nth}
 
 \titleformat{\section}         % Customise the \section command 
-  {\Large\scshape\raggedright} % Make the \section headers large (\Large),
+  {\large\scshape\raggedright} % Make the \section headers large,
                                % small capitals (\scshape) and left aligned (\raggedright)
   {}{0em}                      % Can be used to give a prefix to all sections, like 'Section ...'
   {}                           % Can be used to insert code before the heading
   [\titlerule]                 % Inserts a horizontal line after the heading
-\titlespacing*{\section}{0cm}{*1}{*1}
+\titlespacing*{\section}{0cm}{*0.55}{*0.45}
 
 \titleformat{\subsection}
-  {\large\raggedright}
+  {\normalsize\raggedright}
   {}{0em}
   {}
-\titlespacing*{\subsection}{0cm}{*1}{*0.5}
+\titlespacing*{\subsection}{0cm}{*0.45}{*0.2}
 
 \newcommand{\datedsection}[2]{%
   \section[#1]{#1 \hfill #2}%
@@ -67,8 +67,14 @@
 }
 
 \newcommand{\name}[1]{
-  \centerline{\Huge\scshape{#1}} 
+  \centerline{\LARGE\scshape{#1}}
   \vspace{1.2ex}
+}
+\newcommand{\resumeHeader}[5]{
+  \centerline{{\LARGE\bfseries #1}}
+  \vspace{0.2ex}
+  \centerline{{\normalsize #4 \textperiodcentered\ #5 \textperiodcentered\ #2 \textperiodcentered\ #3}}
+  \vspace{0.4ex}
 }
 \newcommand{\contactInfo}[2]{
   \centerline{\sffamily\large{\ 手机：{#1} \textperiodcentered\ \ 邮箱：{#2}}} 
