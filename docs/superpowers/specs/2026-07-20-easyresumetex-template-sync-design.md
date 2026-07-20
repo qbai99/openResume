@@ -15,7 +15,7 @@ Bring the public EasyResumeTex template up to date with the private resume repos
 ## Layout synchronization
 
 - Mirror the current Chinese layout settings in `cn/resume.cls`: 10pt base size, compact page margins, compact lists, smaller section/subsection spacing, and the single-line `\resumeHeader` command.
-- Keep the source macro contract exactly: `\resumeHeader{name}{phone}{email}{role}{location}`. Update the public Chinese placeholder header in `cn/content.tex` with generic values in that order.
+- Keep the source macro contract exactly: `\resumeHeader{name}{gender}{birthDate}{phone}{email}`. Update the public Chinese placeholder header in `cn/content.tex` with generic values in that order.
 - Mirror the current English layout settings in `en/resume.tex`: 10pt base size, engine-neutral `hyperref`, increased usable page height, compact global list spacing, and the current item/subheading spacing.
 - Retain the public placeholder education, experience, and skill content. Do not copy private resume content.
 
