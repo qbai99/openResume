@@ -7,6 +7,7 @@ Bring the public EasyResumeTex template up to date with the private resume repos
 ## Source and target
 
 - Source of implementation behavior: the private resume repository (read-only)
+- Source baseline: commit `e88364f`
 - Target repository: the EasyResumeTex repository root
 - Target remote: `https://github.com/qbai99/EasyResumeTex.git`
 - The private repository is read-only for this work. All source edits occur in EasyResumeTex.
@@ -14,7 +15,7 @@ Bring the public EasyResumeTex template up to date with the private resume repos
 ## Layout synchronization
 
 - Mirror the current Chinese layout settings in `cn/resume.cls`: 10pt base size, compact page margins, compact lists, smaller section/subsection spacing, and the single-line `\resumeHeader` command.
-- Update the public Chinese placeholder header in `cn/content.tex` to use `\resumeHeader` with generic name, role, city, phone, and email values.
+- Keep the source macro contract exactly: `\resumeHeader{name}{phone}{email}{role}{location}`. Update the public Chinese placeholder header in `cn/content.tex` with generic values in that order.
 - Mirror the current English layout settings in `en/resume.tex`: 10pt base size, engine-neutral `hyperref`, increased usable page height, compact global list spacing, and the current item/subheading spacing.
 - Retain the public placeholder education, experience, and skill content. Do not copy private resume content.
 
@@ -38,6 +39,8 @@ Bring the public EasyResumeTex template up to date with the private resume repos
 - Keep pinned action and TeX image versions aligned with the private repository.
 - Use generic artifact names `resume-en.pdf` and `resume-cn.pdf` throughout.
 - Make email delivery optional and template-safe using repository secrets `MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_TO`. No recipient is hardcoded.
+- Run the email step only when all three secrets are non-empty, and set `to` from `MAIL_TO` explicitly.
+- Include `tests/**` in the workflow path filters so verification fixture changes trigger CI.
 - Keep the public repository's stable PDF links and repository identity in documentation.
 
 ## Documentation
@@ -48,7 +51,7 @@ Bring the public EasyResumeTex template up to date with the private resume repos
 ## Privacy and safety controls
 
 - Never copy `cn/content.tex`, `en/content.tex`, photos, interview notes, or generated PDFs from the private repository.
-- Before staging, scan all changed and newly added target files for private names, private email addresses, private phone numbers, private PDF basenames, and private-repository URLs.
+- Before staging, scan the entire tracked and untracked target tree, including design and plan documents, for private names, aliases, email addresses, phone numbers, PDF basenames, local filesystem paths, private-repository URLs, employers, schools, employment and education dates, internal project names, and private metrics derived from the source resume.
 - Review the complete unstaged diff before staging.
 - Stage only the explicit EasyResumeTex files created or modified for this synchronization.
 - Review `git diff --cached`, run `git diff --check`, and repeat the privacy scan against the staged snapshot before committing.
@@ -61,6 +64,7 @@ Bring the public EasyResumeTex template up to date with the private resume repos
 - Text-marker verification succeeds for both public placeholder names.
 - All fonts reported by `pdffonts` are embedded.
 - Rendered PDFs are visually inspected for clipping, overlap, or broken hierarchy.
-- Privacy scans report no private identifiers in the changed or staged target files.
+- `pdfinfo`, `pdftotext`, and `pdffonts` are available; no verification gate is accepted as skipped.
+- Privacy scans report no private identifiers in the complete target tree or staged snapshot.
 - The staged diff contains only the intended template sync.
 - Commit is pushed to `origin/main` for `qbai99/EasyResumeTex`.
