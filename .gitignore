@@ -1,4 +1,7 @@
 # Local build outputs (CI builds on push)
+.worktrees/
+build/
+dist/
 en/resume.pdf
 cn/resume.pdf
 resume-en.pdf
